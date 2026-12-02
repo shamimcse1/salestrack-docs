@@ -43,6 +43,8 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.7 -apple
 .sidebar nav a.active { background: var(--brand-soft); color: var(--link); font-weight: 600; }
 .sidebar nav li li a.active { border-left-color: var(--brand); }
 .nav-section { font-weight: 600; }
+.nav-icon { display: inline-block; width: 1.5em; margin-right: 4px; text-align: center; }
+.section-icon { margin-right: 4px; }
 .nav-row { display: flex; align-items: center; gap: 4px; }
 .nav-row .nav-section { flex: 1; min-width: 0; }
 .nav-expand, .theme-toggle { display: none; flex: none; place-items: center; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }

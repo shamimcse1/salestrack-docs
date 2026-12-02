@@ -1,0 +1,3095 @@
+{
+  "info": {
+    "name": "SalesTrack API",
+    "description": "SalesTrack REST API. Set base_url to your site followed by /api/v1, and device_uuid to any UUID for your test phone.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://your-domain.com/api/v1"
+    },
+    {
+      "key": "device_uuid",
+      "value": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "order_uuid",
+      "value": ""
+    },
+    {
+      "key": "cursor",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Sign-in and the phone",
+      "item": [
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_code\": \"EMP-0001\",\n  \"password\": \"your-password\",\n  \"device_uuid\": \"{{device_uuid}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.response.json().data.token;",
+                  "if (token) pm.collectionVariables.set('token', token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register this phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register-device",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register-device"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"platform\": \"android\",\n  \"app_version\": \"1.0.0\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.response.json().data.token;",
+                  "if (token) pm.collectionVariables.set('token', token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Signed-in employee",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Push token",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/push-token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "push-token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"push_token\": \"<firebase-registration-token>\",\n  \"push_provider\": \"fcm\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sync",
+      "item": [
+        {
+          "name": "Reference data after sign-in",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sync/bootstrap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sync",
+                "bootstrap"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send offline work",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batch_uuid\": \"e78a78f1-003e-4d63-b543-2d10e38ae420\",\n  \"schema_version\": 1,\n  \"orders\": [\n    {\n      \"uuid\": \"6ceaaad3-263d-456e-9536-bd4bc1c52880\",\n      \"retailer_id\": 1,\n      \"client_ordered_at\": \"2026-12-01T11:00:00-05:00\",\n      \"client_timezone_offset_minutes\": -300,\n      \"price_version\": 1,\n      \"client_subtotal\": \"600.00\",\n      \"client_discount_total\": \"0.00\",\n      \"client_tax_total\": \"0.00\",\n      \"client_grand_total\": \"600.00\",\n      \"latitude\": 23.8759,\n      \"longitude\": 90.3795,\n      \"location_accuracy_meters\": 10,\n      \"items\": [\n        {\n          \"product_id\": 1,\n          \"unit_id\": 1,\n          \"quantity\": 10,\n          \"unit_price\": \"60.00\",\n          \"discount_amount\": \"0.00\",\n          \"tax_amount\": \"0.00\",\n          \"client_line_total\": \"600.00\"\n        }\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Download changes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sync/changes?cursor={{cursor}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sync",
+                "changes"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "{{cursor}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        {
+          "name": "Check in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "check-in"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"3f36b729-a630-423e-9f4c-e1a05d392b22\",\n  \"timestamp\": \"2026-12-01T09:00:00-05:00\",\n  \"recorded_at\": \"2026-12-01T09:00:00-05:00\",\n  \"latitude\": 40.7128,\n  \"longitude\": -74.006,\n  \"accuracy_meters\": 8\n}"
+            }
+          }
+        },
+        {
+          "name": "Current session",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/current",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "current"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Check out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/check-out",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "check-out"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"3f36b729-a630-423e-9f4c-e1a05d392b22\",\n  \"timestamp\": \"2026-12-01T17:30:00-05:00\",\n  \"recorded_at\": \"2026-12-01T17:30:00-05:00\",\n  \"latitude\": 40.7128,\n  \"longitude\": -74.006,\n  \"accuracy_meters\": 8\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Location tracking",
+      "item": [
+        {
+          "name": "Upload positions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/locations/batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations",
+                "batch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"samples\": [\n    {\n      \"uuid\": \"4cebe350-e1ac-4845-ac2c-2ee3eae4cb5b\",\n      \"timestamp\": \"2026-12-01T09:10:00-05:00\",\n      \"recorded_at\": \"2026-12-01T09:10:00-05:00\",\n      \"latitude\": 40.7128,\n      \"longitude\": -74.006,\n      \"accuracy_meters\": 8,\n      \"tracking_session_uuid\": \"3f36b729-a630-423e-9f4c-e1a05d392b22\",\n      \"speed_mps\": 1.2\n    },\n    {\n      \"uuid\": \"9b92fc01-1675-4252-b023-b21a5325d8cd\",\n      \"timestamp\": \"2026-12-01T09:15:00-05:00\",\n      \"recorded_at\": \"2026-12-01T09:15:00-05:00\",\n      \"latitude\": 40.7128,\n      \"longitude\": -74.006,\n      \"accuracy_meters\": 8,\n      \"tracking_session_uuid\": \"3f36b729-a630-423e-9f4c-e1a05d392b22\",\n      \"speed_mps\": 0\n    }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shop visits",
+      "item": [
+        {
+          "name": "Check in at a shop",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/visits/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "visits",
+                "check-in"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"ccc4b16a-db12-47fc-a387-011529ad4876\",\n  \"timestamp\": \"2026-12-01T10:00:00-05:00\",\n  \"recorded_at\": \"2026-12-01T10:00:00-05:00\",\n  \"latitude\": 40.7128,\n  \"longitude\": -74.006,\n  \"accuracy_meters\": 8,\n  \"retailer_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Check out of the shop",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/visits/check-out",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "visits",
+                "check-out"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"ccc4b16a-db12-47fc-a387-011529ad4876\",\n  \"timestamp\": \"2026-12-01T10:25:00-05:00\",\n  \"recorded_at\": \"2026-12-01T10:25:00-05:00\",\n  \"latitude\": 40.7128,\n  \"longitude\": -74.006,\n  \"accuracy_meters\": 8,\n  \"outcome\": \"order_placed\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Place an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uuid\": \"2ffd60b5-0918-4a4d-8000-009ad70c193e\",\n  \"retailer_id\": 1,\n  \"client_ordered_at\": \"2026-12-01T10:10:00-05:00\",\n  \"client_timezone_offset_minutes\": -300,\n  \"price_version\": 1,\n  \"client_subtotal\": \"600.00\",\n  \"client_discount_total\": \"0.00\",\n  \"client_tax_total\": \"0.00\",\n  \"client_grand_total\": \"600.00\",\n  \"latitude\": 40.7128,\n  \"longitude\": -74.006,\n  \"location_accuracy_meters\": 10,\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"unit_id\": 1,\n      \"quantity\": 10,\n      \"unit_price\": \"60.00\",\n      \"discount_amount\": \"0.00\",\n      \"tax_amount\": \"0.00\",\n      \"client_line_total\": \"600.00\"\n    }\n  ],\n  \"visit_uuid\": \"ccc4b16a-db12-47fc-a387-011529ad4876\"\n}"
+            }
+          }
+        },
+        {
+          "name": "One order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order_uuid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order_uuid}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve an order (supervisor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order_uuid}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order_uuid}}",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"Approved\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "All endpoints",
+      "item": [
+        {
+          "name": "GET /areas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /attendance/break-end",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/break-end",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "break-end"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /attendance/break-start",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/break-start",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "break-start"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /attendance/check-in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "check-in"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /attendance/check-out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/check-out",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "check-out"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /attendance/current",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/current",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "current"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /attendance/history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "history"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /attendance/leave-request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/leave-request",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "leave-request"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /attendance/leave-requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/leave-requests",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "leave-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /attendance/shifts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/shifts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "shifts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /attendance/{attendance}/approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/{{attendance}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "{{attendance}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /attendance/{uuid}/selfie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/{{uuid}}/selfie",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "{{uuid}}",
+                "selfie"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /auth/me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/password-reset/confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/password-reset/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "password-reset",
+                "confirm"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /auth/password-reset/request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/password-reset/request",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "password-reset",
+                "request"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "GET /auth/permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "permissions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /auth/push-token",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/push-token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "push-token"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/register-device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register-device",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register-device"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/revoke-device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/revoke-device",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "revoke-device"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /company/settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/company/settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "company",
+                "settings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /company/settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/company/settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "company",
+                "settings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /dashboard/summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "summary"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /employees/my-territories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/my-territories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employees",
+                "my-territories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /employees/my-zones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/my-zones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employees",
+                "my-zones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /employees/{employee}/live-location",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/{{employee}}/live-location",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employees",
+                "{{employee}}",
+                "live-location"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /employees/{employee}/location-history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/{{employee}}/location-history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employees",
+                "{{employee}}",
+                "location-history"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /employees/{employee}/territories",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/{{employee}}/territories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employees",
+                "{{employee}}",
+                "territories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /employees/{employee}/zones",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/{{employee}}/zones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employees",
+                "{{employee}}",
+                "zones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /geofencing/events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/geofencing/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "geofencing",
+                "events"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /geofencing/events",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/geofencing/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "geofencing",
+                "events"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /geofencing/events/batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/geofencing/events/batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "geofencing",
+                "events",
+                "batch"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /geofencing/zone-arrivals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/geofencing/zone-arrivals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "geofencing",
+                "zone-arrivals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /locations/batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/locations/batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations",
+                "batch"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /locations/current",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/locations/current",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations",
+                "current"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /locations/history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/locations/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations",
+                "history"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /locations/live",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/locations/live",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations",
+                "live"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /locations/tracking-status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/locations/tracking-status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "locations",
+                "tracking-status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /orders/team",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/team",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "team"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /orders/{order}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/{order}/approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/{order}/cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order}}/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order}}",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/{order}/reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order}}",
+                "reject"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/{order}/resolve-price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order}}/resolve-price",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order}}",
+                "resolve-price"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /orders/{order}/submit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order}}/submit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order}}",
+                "submit"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products/catalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/catalog",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "catalog"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products/prices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/prices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "prices"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products/{product}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/{{product}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "{{product}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products/{product}/image",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/{{product}}/image",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "{{product}}",
+                "image"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /regions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/regions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "regions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /retailer-categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailer-categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailer-categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /retailers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /retailers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /retailers/nearby",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers/nearby",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers",
+                "nearby"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /retailers/{retailerUuid}/documents",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers/{{retailerUuid}}/documents",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers",
+                "{{retailerUuid}}",
+                "documents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /retailers/{retailerUuid}/documents/{documentUuid}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers/{{retailerUuid}}/documents/{{documentUuid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers",
+                "{{retailerUuid}}",
+                "documents",
+                "{{documentUuid}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /retailers/{retailerUuid}/orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers/{{retailerUuid}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers",
+                "{{retailerUuid}}",
+                "orders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /retailers/{retailerUuid}/visits",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers/{{retailerUuid}}/visits",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers",
+                "{{retailerUuid}}",
+                "visits"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /retailers/{retailer}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers/{{retailer}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers",
+                "{{retailer}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /retailers/{retailer}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers/{{retailer}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers",
+                "{{retailer}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /retailers/{retailer}/assign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/retailers/{{retailer}}/assign",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "retailers",
+                "{{retailer}}",
+                "assign"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /routes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/routes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "routes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /routes/today",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/routes/today",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "routes",
+                "today"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /routes/{route}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/routes/{{route}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "routes",
+                "{{route}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /sync/bootstrap",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sync/bootstrap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sync",
+                "bootstrap"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /sync/changes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sync/changes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sync",
+                "changes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /sync/conflicts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sync/conflicts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sync",
+                "conflicts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /sync/conflicts/{conflict}/resolve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sync/conflicts/{{conflict}}/resolve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sync",
+                "conflicts",
+                "{{conflict}}",
+                "resolve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /sync/push",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sync",
+                "push"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /sync/status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sync/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sync",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /targets",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/targets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "targets"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /targets/achievement",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/targets/achievement",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "targets",
+                "achievement"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /targets/leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/targets/leaderboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "targets",
+                "leaderboard"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /targets/my-targets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/targets/my-targets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "targets",
+                "my-targets"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /targets/team-performance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/targets/team-performance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "targets",
+                "team-performance"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /targets/{target}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/targets/{{target}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "targets",
+                "{{target}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /targets/{target}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/targets/{{target}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "targets",
+                "{{target}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /targets/{target}/activate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/targets/{{target}}/activate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "targets",
+                "{{target}}",
+                "activate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /targets/{target}/deactivate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/targets/{{target}}/deactivate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "targets",
+                "{{target}}",
+                "deactivate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /team/day",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/day",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "day"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /team/members/{employee}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/members/{{employee}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "members",
+                "{{employee}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /territories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/territories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "territories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /visits/check-in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/visits/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "visits",
+                "check-in"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /visits/check-out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/visits/check-out",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "visits",
+                "check-out"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /visits/history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/visits/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "visits",
+                "history"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /visits/{uuid}/outcome",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/visits/{{uuid}}/outcome",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "visits",
+                "{{uuid}}",
+                "outcome"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /visits/{uuid}/photos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/visits/{{uuid}}/photos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "visits",
+                "{{uuid}}",
+                "photos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /visits/{uuid}/photos/{photo}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/visits/{{uuid}}/photos/{{photo}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "visits",
+                "{{uuid}}",
+                "photos",
+                "{{photo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /visits/{uuid}/review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/visits/{{uuid}}/review",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "visits",
+                "{{uuid}}",
+                "review"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /zones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/zones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "zones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /zones",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/zones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "zones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /zones/{zone}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Device-UUID",
+                "value": "{{device_uuid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/zones/{{zone}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "zones",
+                "{{zone}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
